@@ -91,6 +91,10 @@ class LadderCore:
             return PACE_TRADES * rel // PACE_WINDOW_BARS
         return PACE_TRADES + (rel - PACE_WINDOW_BARS) // PACE_TAIL_BARS
 
+    def _pace_deficit(self, rel):
+        """How many trades the bot is behind its pace schedule."""
+        return self._pace_target(rel) - self.orders_sent
+
     def _qty_for_value(self, state, value_units):
         """Qty units worth value_units at the latest close."""
         close = state.close(SYMBOL)
@@ -203,7 +207,7 @@ class LadderCore:
         old5 = self.closes.get(state.seq - 5)
         ret10 = _bps_move(close, old10) if old10 else 0
         ret5 = _bps_move(close, old5) if old5 else 0
-        deficit = self._pace_target(rel) - self.orders_sent
+        deficit = self._pace_deficit(rel)
 
         if self.swing == 0:
             if ret10 <= DIP_BPS and state.cash >= SWING:
